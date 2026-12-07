@@ -1,19 +1,23 @@
-// A tiny static server for game/ (Node 22, standard library only), so an entry can be played
-// locally without a build step: `node serve.ts` serves game/ on http://localhost:8080.
-// It sends the MIME types a browser game needs, refuses any path outside game/, and otherwise
-// does nothing clever: this is a development convenience, not a web server for the internet.
+// A tiny static server for the game folder, standard library only.
+//
+// `node serve.ts` serves game/ at http://localhost:8080 — enough to play the
+// entry in a desktop browser with no build step. `node serve.ts --port 9000`
+// picks another port. It only ever serves files from inside game/, sends the
+// content type a browser game needs, and never caches, so edits show up on
+// the next reload. This is a local convenience, not a server for the internet.
 import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(fileURLToPath(new URL('./game', import.meta.url)));
-const args = process.argv.slice(2);
-const portIndex = args.indexOf('--port');
-const requested = portIndex === -1 ? 8080 : Number(args[portIndex + 1]);
-const port = Number.isInteger(requested) && requested > 0 && requested < 65536 ? requested : 8080;
+const gameDir = resolve(fileURLToPath(new URL('./game', import.meta.url)));
 
-const MIME: Record<string, string> = {
+const cliArgs = process.argv.slice(2);
+const flagAt = cliArgs.indexOf('--port');
+const wanted = flagAt === -1 ? 8080 : Number(cliArgs[flagAt + 1]);
+const listenPort = Number.isInteger(wanted) && wanted > 0 && wanted < 65536 ? wanted : 8080;
+
+const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8',
@@ -37,36 +41,40 @@ const MIME: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-createServer((request, response) => {
-  const url = new URL(request.url ?? '/', 'http://localhost');
-  let pathname: string;
+function contentType(file: string): string {
+  return TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream';
+}
+
+createServer((req, res) => {
+  const rawPath = new URL(req.url ?? '/', 'http://localhost').pathname;
+  let path: string;
   try {
-    pathname = decodeURIComponent(url.pathname);
+    path = decodeURIComponent(rawPath);
   } catch {
-    response.writeHead(400).end('bad request');
+    res.writeHead(400).end('bad request');
     return;
   }
-  if (pathname.endsWith('/')) pathname += 'index.html';
-  const file = resolve(join(root, normalize(pathname)));
-  if (file !== root && !file.startsWith(root + sep)) {
-    response.writeHead(403).end('forbidden');
+  if (path.endsWith('/')) path += 'index.html';
+  const file = resolve(join(gameDir, normalize(path)));
+  if (file !== gameDir && !file.startsWith(gameDir + sep)) {
+    res.writeHead(403).end('forbidden');
     return;
   }
-  let size: number;
+  let bytes: number;
   try {
-    const stats = statSync(file);
-    if (!stats.isFile()) throw new Error('not a file');
-    size = stats.size;
+    const info = statSync(file);
+    if (!info.isFile()) throw new Error('not a file');
+    bytes = info.size;
   } catch {
-    response.writeHead(404).end('not found');
+    res.writeHead(404).end('not found');
     return;
   }
-  response.writeHead(200, {
-    'content-type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream',
-    'content-length': size,
+  res.writeHead(200, {
+    'content-type': contentType(file),
+    'content-length': bytes,
     'cache-control': 'no-store',
   });
-  createReadStream(file).pipe(response);
-}).listen(port, '127.0.0.1', () => {
-  console.log(`game/ is on http://localhost:${port}`);
+  createReadStream(file).pipe(res);
+}).listen(listenPort, '127.0.0.1', () => {
+  console.log(`game/ is on http://localhost:${listenPort}`);
 });
