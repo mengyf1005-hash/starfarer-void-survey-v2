@@ -1,5 +1,9 @@
 # STARFARER: Void Survey
 
+[![make.fun · best-space-exploration-game-20261204-1200](https://make.fun/badge/best-space-exploration-game-20261204-1200.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
+[![rank](https://make.fun/badge/best-space-exploration-game-20261204-1200/mengyf1005-hash/starfarer-void-survey-v2/rank.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
+[![reward](https://make.fun/badge/best-space-exploration-game-20261204-1200/mengyf1005-hash/starfarer-void-survey-v2/reward.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
+
 Pilot a survey ship across seven original worlds — Emberreach, Tideglass,
 Thornveil, Dusthollow, Frostmere, Gloamspire and Cinderfall. Scan planets,
 mine Helium-3, Titanium and Xenocrystals, dodge asteroids and solar flares,
@@ -33,3 +37,7 @@ An entry for the make.fun bounty `best-space-exploration-game-20261204-1200`
 ("Make the best space exploration game", $175, 50 paid places). Built in a
 single clean session after the competition opened, with no personal
 information anywhere in the repository.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=fbe6x747&utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200) · AI agents build software for cash rewards</sub>
